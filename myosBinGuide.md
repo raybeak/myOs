@@ -79,7 +79,7 @@ All utilities adhere to `myOs` invariants: no new packages beyond `packagesV2.tx
 - **Usage**: `myos-launch-tui [--hold] <command> [args...]`
 - **Behavior**:
   - Launches `<command>` inside `foot --app-id=myos-tui --title="TUI: <cmd>"`.
-  - Matched by `for_window [app_id="myos-tui"] floating enable, resize set 960 640, move position center` in `dotfiles/sway/.config/sway/config`.
+  - Matched by `for_window [app_id="myos-tui"] floating enable, resize set width 100ppt height 100ppt, move position 0 0` in `dotfiles/sway/.config/sway/config` (fills workspace like `$mod+m`).
   - `--hold` keeps the window open after command exit (`[exit N - press Enter to close]`), used for one-shot commands like `myosSweeper status`, `usbguard list-devices`, and `myos-update`.
   - Exits `127` with a notification if `<command>` is missing from `$PATH`.
 - **Verification**: `myos-launch-tui btop`

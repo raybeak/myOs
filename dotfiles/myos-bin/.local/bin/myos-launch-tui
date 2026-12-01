@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# myos-launch-tui — Launch a CLI/TUI command inside a standardized floating foot window.
+# myos-launch-tui — Launch a CLI/TUI command inside a full-workspace floating foot window.
 # Usage: myos-launch-tui [--hold] <command> [args...]
-# Sway rule: for_window [app_id="myos-tui"] floating enable, resize set 960 640, move position center
+# Sway rule: for_window [app_id="myos-tui"] floating enable, resize set width 100ppt height 100ppt, move position 0 0
 set -euo pipefail
 
 HOLD=false
@@ -26,9 +26,17 @@ fi
 
 TITLE="TUI: $(basename "$CMD")"
 
+# Apply $mod+m workspace-fill sizing right after foot maps (exec preserves $$ as foot's PID).
+if command -v swaymsg >/dev/null 2>&1; then
+  TARGET_PID="$$"
+  (sleep 0.08 && swaymsg "[pid=${TARGET_PID}] floating enable, resize set width 100ppt height 100ppt, move position 0 0" >/dev/null 2>&1 || true) &
+fi
+
+# Brief delay before launching the TUI so libnewt apps (nmtui) start after the resize.
 if $HOLD; then
-  exec foot --app-id=myos-tui --title="$TITLE" -- \
-    sh -c '"$@"; rc=$?; printf "\n[exit %d - press Enter to close] " "$rc"; read -r _' _ "$@"
+  exec foot --app-id=myos-tui --title="$TITLE" --window-size-chars=80x24 -- \
+    sh -c 'sleep 0.2; "$@"; rc=$?; printf "\n[exit %d - press Enter to close] " "$rc"; read -r _' _ "$@"
 else
-  exec foot --app-id=myos-tui --title="$TITLE" -- "$@"
+  exec foot --app-id=myos-tui --title="$TITLE" --window-size-chars=80x24 -- \
+    sh -c 'sleep 0.2; exec "$@"' _ "$@"
 fi

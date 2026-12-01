@@ -43,8 +43,10 @@ client.unfocused        #333333 #111111 #777777 #333333   #333333
 ### Floating-first rules
 # Wayland-native apps
 for_window [app_id=".*"] floating enable, resize set 800 600, move position center
-# Standardized TUI launcher windows (myos-launch-tui)
-for_window [app_id="myos-tui"] floating enable, resize set 960 640, move position center
+# Ensure btop via $mod+d (foot) meets its 80x24 minimum at size=18
+for_window [app_id="foot" title="^btop"] floating enable, resize set 1200 780, move position center
+# Standardized TUI launcher windows (myos-launch-tui, fills workspace like $mod+m)
+for_window [app_id="myos-tui"] floating enable, resize set width 100ppt height 100ppt, move position 0 0
 # XWayland apps
 for_window [class=".*"] floating enable, resize set 800 600, move position center
 
