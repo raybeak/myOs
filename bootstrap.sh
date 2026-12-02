@@ -76,14 +76,10 @@ if ! command -v tailscale >/dev/null 2>&1; then
   " || echo "[WARN] Tailscale install failed; continue."
 fi
 
-if ! command -v docker >/dev/null 2>&1; then
-  run_cmd bash -c "
-        sudo install -m 0755 -d /etc/apt/keyrings
-        curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
-        sudo chmod a+r /etc/apt/keyrings/docker.gpg
-        echo \"deb [arch=\$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu $CODENAME stable\" | sudo tee /etc/apt/sources.list.d/docker.list >/dev/null
-        sudo apt-get update && sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
-    " || echo "[WARN] Docker repo ($CODENAME) install failed; verify manually."
+if command -v podman >/dev/null 2>&1; then
+  if ! grep -q "^${TARGET_USER}:" /etc/subuid 2>/dev/null || ! grep -q "^${TARGET_USER}:" /etc/subgid 2>/dev/null; then
+    run_cmd sudo usermod --add-subuids 100000-165535 --add-subgids 100000-165535 "$TARGET_USER" || echo "[WARN] Failed to configure subuid/subgid for $TARGET_USER."
+  fi
 fi
 
 CARGO_BIN=""
@@ -179,8 +175,8 @@ fi
 if [[ -f "$REPO_DIR/etc/NetworkManager/conf.d/99-mac-rand.conf" ]]; then
   run_cmd sudo install -Dm644 "$REPO_DIR/etc/NetworkManager/conf.d/99-mac-rand.conf" /etc/NetworkManager/conf.d/99-mac-rand.conf
 fi
-if [[ -f "$REPO_DIR/etc/docker/daemon.json" ]]; then
-  run_cmd sudo install -Dm644 "$REPO_DIR/etc/docker/daemon.json" /etc/docker/daemon.json
+if [[ -f "$REPO_DIR/etc/containers/containers.conf" ]]; then
+  run_cmd sudo install -Dm644 "$REPO_DIR/etc/containers/containers.conf" /etc/containers/containers.conf
 fi
 if [[ -f "$REPO_DIR/etc/systemd/journald.conf.d/99-hardening.conf" ]]; then
   run_cmd sudo install -Dm644 "$REPO_DIR/etc/systemd/journald.conf.d/99-hardening.conf" /etc/systemd/journald.conf.d/99-hardening.conf

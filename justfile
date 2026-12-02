@@ -41,7 +41,7 @@ check-security:
             exit 1
         fi
     done
-    python3 -m json.tool etc/docker/daemon.json >/dev/null
+    python3 -c 'import tomllib; tomllib.load(open("etc/containers/containers.conf", "rb"))'
     python3 -m json.tool dotfiles/waybar/.config/waybar/config >/dev/null
 
 # Verify all packages in packagesV2.txt exist in local apt cache

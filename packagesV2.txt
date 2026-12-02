@@ -132,6 +132,8 @@ shellcheck
 shfmt
 git-delta
 gh
+podman
+uidmap
 
 # --- apps ---
 thunar
