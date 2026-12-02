@@ -12,7 +12,7 @@
 - **최소 구성 및 재현성**: `Ubuntu Server 26.04 Minimal` + `bootstrap.sh` + GNU `stow` 조합으로 데스크톱 환경의 불필요한 패키지를 배제하고 `snapd`를 제거했으며, `NetworkManager`와 `systemd-logind`를 네이티브로 사용합니다.
 - **아이콘 없는 텍스트 전용 UI**: `sway`, `waybar`, `swaync`, `wofi`, `tuigreet` 전반에 순수 ASCII/한글·CJK 텍스트만 사용해 Nerd Font나 아이콘 팩 의존성이 없습니다.
 - **Floating 우선 창 관리**: 새 창은 화면 중앙 `800x600` floating 상태로 열리며, `$mod+space`로 즉시 tiling 전환이 가능합니다.
-- **8GB RAM 예산 최적화**: `zram` (`zstd`, RAM 50%), `docker.socket` 필요 시점(on-demand) 활성화, 고부하 AI/ML 작업은 Tailscale 경유 외부 머신으로 오프로드합니다.
+- **8GB RAM 예산 최적화**: `zram` (`zstd`, RAM 50%), 데몬리스 rootless `podman` (유휴 RAM 0), 고부하 AI/ML 작업은 Tailscale 경유 외부 머신으로 오프로드합니다.
 - **하드웨어 인증 + 100% 폴백**: JavaCard (`SeedKeeper` + `SmartPGP` `nistp256`)로 SSH, Git 서명, `sudo`/`sudo-i`, `.env` 암호화를 처리하되, 패스워드 및 오프라인 키 폴백을 완전히 보장합니다.
 - **독립형 보안 감시 (`myosSweeper`)**: 상용 AI CLI 의존성 없이 `/` 파일시스템 변경분(delta), 리스닝 포트, SUID 변경, 인증 로그를 자체 감시합니다.
 

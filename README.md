@@ -11,7 +11,7 @@ A minimal, reproducible, **CLI-first Sway desktop** built on **Ubuntu Server 26.
 - **Minimal & Reproducible**: `Ubuntu Server 26.04 Minimal` + `bootstrap.sh` + GNU `stow` — no desktop-environment bloat, `snapd` purged, `NetworkManager` + `systemd-logind` native.
 - **No-Glyph, Text-Only UI**: Plain ASCII/CJK across `sway`, `waybar`, `swaync`, `wofi`, and `tuigreet` — zero Nerd Font or icon-pack dependencies.
 - **Floating-First Ergonomics**: New windows open centered at `800x600` floating and toggle cleanly into tiling (`$mod+space`).
-- **8GB RAM Budget**: `zram` (`zstd`, 50% RAM), `docker.socket` on-demand activation, and heavy AI/ML workloads offloaded over Tailscale.
+- **8GB RAM Budget**: `zram` (`zstd`, 50% RAM), daemonless rootless `podman` (zero idle RAM), and heavy AI/ML workloads offloaded over Tailscale.
 - **Hardware-Backed Auth + Full Fallback**: JavaCard (`SeedKeeper` + `SmartPGP` `nistp256`) handles SSH, Git signing, `sudo`/`sudo-i`, and `.env` encryption with 100% password/offline-key fallback.
 - **Standalone Security Sweeper**: `myosSweeper` monitors `/` deltas, listening ports, SUID changes, and auth logs without any external commercial AI CLI dependency.
 
