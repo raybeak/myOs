@@ -28,6 +28,7 @@ install -d -m 750 "$LOG_DIR" "$RUN_DIR"
 
 cp "$SRC_DIR"/*.py "$SRC_DIR/sweeper.conf" "$OPT_DIR/"
 install -m 755 "$SRC_DIR/myosSweeper" "$OPT_DIR/myosSweeper"
+install -m 755 "$SRC_DIR/runAideCheck.sh" "$OPT_DIR/runAideCheck.sh"
 cp -r "$SRC_DIR/evals/"* "$OPT_DIR/evals/"
 install -m 755 "$SRC_DIR/waybar/secStatus.sh" "$OPT_DIR/waybar/secStatus.sh"
 
@@ -80,7 +81,7 @@ MODEL_HASH="$(sha256sum "$MODEL_FILE" | awk '{print $1}')"
 sed -i "s|PIN_LLAMA_SHA256_BEFORE_DEPLOY|$LLAMA_HASH|" "$OPT_DIR/sweeper.conf"
 sed -i "s|PIN_MODEL_SHA256_BEFORE_DEPLOY|$MODEL_HASH|" "$OPT_DIR/sweeper.conf"
 sha256sum "$OPT_DIR/collectDelta.py" "$OPT_DIR/runJev.py" "$OPT_DIR/escalateAndAlert.py" \
-    "$OPT_DIR/myosSweeper" "$OPT_DIR/sweeper.conf" "$OPT_DIR/bin/llama-cli" \
+    "$OPT_DIR/myosSweeper" "$OPT_DIR/runAideCheck.sh" "$OPT_DIR/sweeper.conf" "$OPT_DIR/bin/llama-cli" \
     "$OPT_DIR/bin/"*.so* "$MODEL_FILE" > "$OPT_DIR/manifest.sha256"
 chmod 644 "$OPT_DIR/manifest.sha256"
 
@@ -100,14 +101,18 @@ sed -i "s|^SIGNING_KEY_ID=.*|SIGNING_KEY_ID=\"${KEY_FPR}\"|" "$OPT_DIR/sweeper.c
 echo "=== [7/7] Installing systemd units, logrotate, & AIDE init ==="
 cp "$SRC_DIR/systemd/"*.service "$SRC_DIR/systemd/"*.timer /etc/systemd/system/
 cp "$SRC_DIR/logrotate/myosSweeper" /etc/logrotate.d/myosSweeper
+if [[ -f "$SRC_DIR/aide/aide.conf" ]]; then
+    rm -f /etc/aide/aide.conf.d/98_myos_excludes /etc/aide/aide.conf.d/99_myos_excludes
+    install -m 644 "$SRC_DIR/aide/aide.conf" "$ETC_DIR/aide.conf"
+fi
 systemd-analyze verify /etc/systemd/system/myosSweeper.service /etc/systemd/system/myosSweeper.timer || true
 
 systemctl daemon-reload
 systemctl enable --now myosSweeper.timer myosSweeper-aide.timer
 
-if [[ ! -f /var/lib/aide/aide.db ]]; then
-    echo "[INFO] Initializing AIDE database (background/may take 1-2 min)..."
-    aideinit --yes --force || true
+if [[ ! -f "$STATE_DIR/aide.db" ]]; then
+    echo "[INFO] Initializing dedicated AIDE database ($STATE_DIR/aide.db)..."
+    aide --config "$ETC_DIR/aide.conf" --init && mv "$STATE_DIR/aide.db.new" "$STATE_DIR/aide.db"
 fi
 
 echo "=== Initializing & signing baseline ==="

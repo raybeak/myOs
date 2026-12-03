@@ -18,15 +18,26 @@ NO_GPG="${NO_GPG:-false}"
 sign_baseline() {
     local baseline="$STATE_DIR/baseline.json"
     local sig="$STATE_DIR/baseline.json.asc"
+    chmod 644 "$baseline"
     if [[ "$NO_GPG" == "true" ]]; then
         echo "MOCK_GPG_SIG" > "$sig"
+        chmod 644 "$sig"
         return 0
     fi
-    local gpg_args=(--batch --yes --detach-sign --armor)
+    local gpg_args=(--yes --detach-sign --armor)
     if [[ -n "${SIGNING_KEY_ID:-}" ]]; then
         gpg_args+=(-u "$SIGNING_KEY_ID")
     fi
-    gpg "${gpg_args[@]}" -o "$sig" "$baseline"
+    if [[ "${EUID}" -eq 0 ]]; then
+        local signer="${SUDO_USER:-raybeak}"
+        local signer_uid
+        signer_uid="$(id -u "$signer")"
+        sudo -u "$signer" env "XDG_RUNTIME_DIR=/run/user/$signer_uid" \
+            gpg "${gpg_args[@]}" < "$baseline" > "$sig"
+    else
+        gpg "${gpg_args[@]}" -o "$sig" "$baseline"
+    fi
+    chmod 644 "$sig"
 }
 
 cmd_init_baseline() {
