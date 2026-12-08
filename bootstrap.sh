@@ -96,6 +96,27 @@ fi
 if [[ -n "$CARGO_BIN" ]] && ! command -v bluetui >/dev/null 2>&1; then
   run_cmd "$CARGO_BIN" install bluetui || echo "[WARN] bluetui cargo install failed; waybar falls back to bluetoothctl."
 fi
+# Upstream: https://github.com/LargeModGames/spotatui (Rust TUI; prebuilt binary avoids 8GB RAM LTO compile)
+if ! command -v spotatui >/dev/null 2>&1 && [[ ! -x "$TARGET_HOME/.local/bin/spotatui" ]]; then
+  SPOTATUI_ARCH="$(uname -m)"
+  if [[ "$SPOTATUI_ARCH" == "x86_64" || "$SPOTATUI_ARCH" == "aarch64" ]]; then
+    run_cmd bash -euo pipefail -c '
+      arch="$1"
+      dest_dir="$2"
+      asset="spotatui-linux-${arch}.tar.gz"
+      base_url="https://github.com/LargeModGames/spotatui/releases/latest/download"
+      tmp_dir="$(mktemp -d)"
+      trap '\''rm -rf "$tmp_dir"'\'' EXIT
+      curl -fsSL "${base_url}/${asset}" -o "${tmp_dir}/${asset}"
+      curl -fsSL "${base_url}/${asset}.sha256" -o "${tmp_dir}/${asset}.sha256"
+      (cd "$tmp_dir" && sha256sum -c "${asset}.sha256")
+      tar -xzf "${tmp_dir}/${asset}" -C "$tmp_dir" spotatui
+      install -Dm755 "${tmp_dir}/spotatui" "${dest_dir}/spotatui"
+    ' _ "$SPOTATUI_ARCH" "$TARGET_HOME/.local/bin" || echo "[WARN] spotatui install failed; continue."
+  else
+    echo "[WARN] Unsupported architecture for spotatui prebuilt binary: $SPOTATUI_ARCH"
+  fi
+fi
 
 echo "=== [4/8] Creating base directories & stowing dotfiles ==="
 for dir in download photo photo/screenshots pdf; do

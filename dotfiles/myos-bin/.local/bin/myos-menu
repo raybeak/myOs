@@ -39,14 +39,16 @@ menu_tui() {
     "Network (nmtui)" \
     "Bluetooth (${bt_cmd})" \
     "Audio (pavucontrol)" \
+    "Music (spotatui)" \
     "Journal (journalctl -f)" \
-    "Back" | run_wofi "TUI" 7 320)" || return 0
+    "Back" | run_wofi "TUI" 8 320)" || return 0
 
   case "$choice" in
     "System Monitor (btop)")   exec "$BIN_DIR/myos-launch-tui" btop ;;
     "Network (nmtui)")         exec "$BIN_DIR/myos-launch-tui" nmtui ;;
     "Bluetooth ("*)            exec "$BIN_DIR/myos-launch-tui" "$bt_cmd" ;;
     "Audio (pavucontrol)")     exec pavucontrol ;;
+    "Music (spotatui)")        exec "$BIN_DIR/myos-launch-tui" spotatui ;;
     "Journal (journalctl -f)") exec "$BIN_DIR/myos-launch-tui" journalctl -f ;;
     "Back")                    main_menu ;;
   esac
