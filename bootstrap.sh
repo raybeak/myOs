@@ -196,6 +196,20 @@ fi
 if [[ -f "$REPO_DIR/etc/NetworkManager/conf.d/99-mac-rand.conf" ]]; then
   run_cmd sudo install -Dm644 "$REPO_DIR/etc/NetworkManager/conf.d/99-mac-rand.conf" /etc/NetworkManager/conf.d/99-mac-rand.conf
 fi
+if [[ -f "$REPO_DIR/etc/NetworkManager/conf.d/99-dns-none.conf" ]]; then
+  run_cmd sudo install -Dm644 "$REPO_DIR/etc/NetworkManager/conf.d/99-dns-none.conf" /etc/NetworkManager/conf.d/99-dns-none.conf
+  if systemctl is-active --quiet NetworkManager.service; then
+    mapfile -t NM_ACTIVE_UUIDS < <(nmcli -t -f UUID,TYPE con show --active 2>/dev/null | awk -F: '$2 != "loopback" {print $1}')
+    run_cmd sudo systemctl restart NetworkManager || true
+    run_cmd sudo systemctl restart systemd-resolved || true
+    if ((${#NM_ACTIVE_UUIDS[@]} > 0)); then
+      run_cmd sleep 2
+      for nm_uuid in "${NM_ACTIVE_UUIDS[@]}"; do
+        run_cmd sudo nmcli con up uuid "$nm_uuid" || true
+      done
+    fi
+  fi
+fi
 if [[ -f "$REPO_DIR/etc/containers/containers.conf" ]]; then
   run_cmd sudo install -Dm644 "$REPO_DIR/etc/containers/containers.conf" /etc/containers/containers.conf
 fi
